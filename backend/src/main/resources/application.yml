@@ -1,0 +1,33 @@
+# Configuración de Hermanus. Los valores por defecto son SOLO para desarrollo
+# local (los del docker-compose). En producción se pasan por variables de entorno.
+spring:
+  application:
+    name: hermanus
+
+  # La aplicación se conecta como app_runtime: sin BYPASSRLS y sin ser
+  # propietaria de las tablas, para que Row-Level Security siempre aplique.
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/hermanus}
+    username: ${DB_USER:app_runtime}
+    password: ${DB_PASSWORD:runtime_dev}
+
+  # Flyway usa OTRO usuario, propietario del esquema.
+  flyway:
+    user: ${DB_MIGRATIONS_USER:app_migraciones}
+    password: ${DB_MIGRATIONS_PASSWORD:migraciones_dev}
+    locations: classpath:db/migration
+
+  jpa:
+    # El esquema lo gestiona Flyway; Hibernate solo comprueba que las
+    # entidades encajan con las tablas.
+    hibernate:
+      ddl-auto: validate
+    # Sin conexión abierta durante la vista: evita consultas fuera de
+    # transacción (y por tanto sin la hermandad fijada).
+    open-in-view: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
