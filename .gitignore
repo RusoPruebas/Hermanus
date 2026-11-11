@@ -1,0 +1,31 @@
+# ---- DATOS REALES: nunca al repositorio ----
+*.mdb
+*.accdb
+*.ldb
+*.laccdb
+*.xlsx
+*.xls
+*.csv
+!**/src/test/resources/**/*.csv
+!demo/**/*.csv
+datos-reales/
+
+# ---- Secretos ----
+.env
+*.env
+!.env.example
+
+# ---- Java / Maven ----
+target/
+*.class
+
+# ---- Node / Frontend ----
+node_modules/
+dist/
+
+# ---- IDE / SO ----
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
