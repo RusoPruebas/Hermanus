@@ -1,0 +1,143 @@
+/*
+ * Pensado para personas mayores y no técnicas:
+ * letra grande, alto contraste, botones amplios y foco siempre visible.
+ */
+:root {
+  --fondo: #f7f5f2;
+  --superficie: #ffffff;
+  --texto: #1c1b1a;
+  --texto-suave: #4a4744;
+  --primario: #5b1a2b;        /* granate cofrade */
+  --primario-hover: #44121f;
+  --borde: #c9c4bd;
+  --error: #a4161a;
+  --aviso-fondo: #fff4e5;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2 { line-height: 1.2; color: var(--primario); }
+
+:focus-visible {
+  outline: 3px solid #1a5fb4;
+  outline-offset: 2px;
+}
+
+/* ---------- Formularios y botones ---------- */
+label { display: block; font-weight: 600; margin: 1rem 0 0.35rem; }
+
+input[type='email'],
+input[type='password'],
+input[type='search'] {
+  width: 100%;
+  font-size: 1rem;
+  padding: 0.7rem 0.8rem;
+  border: 2px solid var(--borde);
+  border-radius: 8px;
+  background: var(--superficie);
+}
+
+button {
+  font-size: 1rem;
+  font-weight: 600;
+  min-height: 48px;
+  padding: 0.6rem 1.4rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--primario);
+  color: #fff;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: var(--primario-hover); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+button.secundario {
+  background: transparent;
+  color: var(--primario);
+  border: 2px solid var(--primario);
+}
+button.secundario:hover { background: #f1e6e9; }
+
+.error { color: var(--error); font-weight: 600; }
+.aviso {
+  background: var(--aviso-fondo);
+  border-left: 6px solid #e08a00;
+  padding: 1rem 1.2rem;
+  border-radius: 6px;
+}
+
+/* ---------- Login ---------- */
+.centrado {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+.tarjeta {
+  width: min(100%, 460px);
+  background: var(--superficie);
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 0.08);
+}
+.tarjeta h1 { margin: 0; }
+.subtitulo { margin: 0.25rem 0 1rem; color: var(--texto-suave); }
+.tarjeta button[type='submit'] { width: 100%; margin-top: 1.5rem; }
+
+/* ---------- Cabecera ---------- */
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 1.5rem;
+  background: var(--superficie);
+  border-bottom: 3px solid var(--primario);
+}
+.marca { font-size: 1.3rem; color: var(--primario); margin-right: 1rem; }
+.hermandad-actual { color: var(--texto-suave); }
+.usuario { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+
+.contenido { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+
+/* ---------- Selector de hermandad ---------- */
+.lista-hermandades { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.lista-hermandades button {
+  width: 100%;
+  text-align: left;
+  padding: 1.2rem 1.4rem;
+  background: var(--superficie);
+  color: var(--texto);
+  border: 2px solid var(--borde);
+  display: flex;
+  flex-direction: column;
+}
+.lista-hermandades button:hover { border-color: var(--primario); background: #fbf8f8; }
+.lista-hermandades .nombre { font-size: 1.1rem; color: var(--primario); }
+.lista-hermandades .cargo { font-weight: 400; color: var(--texto-suave); }
+
+/* ---------- Censo ---------- */
+.resumen { color: var(--texto-suave); margin-top: -0.5rem; }
+.filtros { max-width: 520px; margin-bottom: 1.5rem; }
+.casilla { display: flex; align-items: center; gap: 0.6rem; font-weight: 400; }
+.casilla input { width: 24px; height: 24px; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--superficie);
+  border-radius: 8px;
+  overflow: hidden;
+}
+th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #e6e2dc; }
+th { background: #efe9e3; }
+tbody tr:nth-child(even) { background: #faf8f6; }
+td.numero { font-weight: 700; font-variant-numeric: tabular-nums; }
+tr.baja td { color: #7a7570; font-style: italic; }

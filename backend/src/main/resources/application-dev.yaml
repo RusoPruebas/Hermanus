@@ -1,0 +1,6 @@
+# Perfil "dev": solo para tu equipo. Carga además los datos de demostración
+# (ficticios). En producción este perfil no se activa y la carpeta db/demo
+# no se ejecuta nunca.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo
