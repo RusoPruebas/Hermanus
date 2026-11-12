@@ -1,6 +1,7 @@
 package es.hermanus.censo.api;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 import es.hermanus.censo.persistencia.HermanoVista;
 
@@ -9,6 +10,7 @@ import es.hermanus.censo.persistencia.HermanoVista;
  * entidad directamente: así controlamos qué datos salen (minimización).
  */
 public record HermanoResumen(
+        UUID id,
         Integer numeroHermano,
         Integer numeroRegistro,
         String nombreCompleto,
@@ -21,6 +23,7 @@ public record HermanoResumen(
                 ? h.getApellido1()
                 : h.getApellido1() + " " + h.getApellido2();
         return new HermanoResumen(
+                h.getId(),
                 h.getNumeroHermano(),
                 h.getNumeroRegistro(),
                 apellidos + ", " + h.getNombre(),

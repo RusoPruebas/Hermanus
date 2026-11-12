@@ -1,9 +1,11 @@
 package es.hermanus.comun.seguridad;
 
 import java.util.Set;
+import java.util.UUID;
 
 import org.springframework.security.access.AccessDeniedException;
 
+import es.hermanus.comun.tenant.HermandadActiva;
 import es.hermanus.comun.tenant.TenantContext;
 
 /**
@@ -20,11 +22,18 @@ public final class Permisos {
     }
 
     public static void exigirRol(Rol... permitidos) {
-        Rol actual = TenantContext.actual()
-                .orElseThrow(() -> new AccessDeniedException("No hay hermandad activa"))
-                .rol();
+        Rol actual = activa().rol();
         if (!Set.of(permitidos).contains(actual)) {
             throw new AccessDeniedException("El rol " + actual + " no tiene acceso a esta operación");
         }
+    }
+
+    public static UUID hermandadActiva() {
+        return activa().id();
+    }
+
+    private static HermandadActiva activa() {
+        return TenantContext.actual()
+                .orElseThrow(() -> new AccessDeniedException("No hay hermandad activa"));
     }
 }
