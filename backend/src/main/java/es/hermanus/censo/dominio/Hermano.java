@@ -18,12 +18,18 @@ import es.hermanus.comun.error.ReglaNegocioException;
  * no se puede crear un hermano incoherente ni darlo de baja dos veces, venga
  * la orden de donde venga (API, importación, tests...).
  *
- * <p>Por ahora solo se mapean los datos básicos. Los datos cifrados (DNI,
- * contacto, dirección) llegarán con su propio paso.
+ * <p>Los datos sensibles se guardan ya cifrados (byte[]): la entidad nunca
+ * los ve en claro. Cifrar y descifrar es cosa del servicio.
  */
 @Entity
 @Table(name = "hermano")
 public class Hermano {
+
+    /** Datos sensibles ya cifrados, tal como se guardan en la base de datos. */
+    public record DatosProtegidos(byte[] dniCifrado, byte[] dniHash, byte[] emailCifrado,
+                                  byte[] telefonoMovilCifrado, byte[] telefonoFijoCifrado,
+                                  byte[] direccionCifrada) {
+    }
 
     @Id
     private UUID id;
@@ -57,6 +63,24 @@ public class Hermano {
     @Column(name = "motivo_baja")
     private MotivoBaja motivoBaja;
 
+    @Column(name = "dni_cifrado")
+    private byte[] dniCifrado;
+
+    @Column(name = "dni_hash")
+    private byte[] dniHash;
+
+    @Column(name = "email_cifrado")
+    private byte[] emailCifrado;
+
+    @Column(name = "telefono_movil_cifrado")
+    private byte[] telefonoMovilCifrado;
+
+    @Column(name = "telefono_fijo_cifrado")
+    private byte[] telefonoFijoCifrado;
+
+    @Column(name = "direccion_cifrada")
+    private byte[] direccionCifrada;
+
     /** Bloqueo optimista: si dos personas editan a la vez, la segunda recibe un 409. */
     @Version
     private Integer version;
@@ -70,21 +94,35 @@ public class Hermano {
         if (fechaAlta.isAfter(LocalDate.now())) {
             throw new ReglaNegocioException("La fecha de alta no puede ser futura.");
         }
-        if (fechaNacimiento != null && fechaNacimiento.isAfter(fechaAlta)) {
-            throw new ReglaNegocioException("La fecha de nacimiento no puede ser posterior a la fecha de alta.");
-        }
         Hermano h = new Hermano();
         h.id = UUID.randomUUID();
         h.hermandadId = hermandadId;
         h.numeroRegistro = numeroRegistro;
-        h.nombre = nombre.strip();
-        h.apellido1 = apellido1.strip();
-        h.apellido2 = apellido2 == null || apellido2.isBlank() ? null : apellido2.strip();
-        h.fechaNacimiento = fechaNacimiento;
         h.fechaAlta = fechaAlta;
         h.fechaAntiguedad = fechaAlta; // regla por defecto; el secretario podrá ajustarla
         h.estado = EstadoHermano.ACTIVO;
+        h.actualizarDatosPersonales(nombre, apellido1, apellido2, fechaNacimiento);
         return h;
+    }
+
+    public void actualizarDatosPersonales(String nombre, String apellido1, String apellido2,
+                                          LocalDate fechaNacimiento) {
+        if (fechaNacimiento != null && fechaNacimiento.isAfter(fechaAlta)) {
+            throw new ReglaNegocioException("La fecha de nacimiento no puede ser posterior a la fecha de alta.");
+        }
+        this.nombre = nombre.strip();
+        this.apellido1 = apellido1.strip();
+        this.apellido2 = apellido2 == null || apellido2.isBlank() ? null : apellido2.strip();
+        this.fechaNacimiento = fechaNacimiento;
+    }
+
+    public void establecerDatosProtegidos(DatosProtegidos datos) {
+        this.dniCifrado = datos.dniCifrado();
+        this.dniHash = datos.dniHash();
+        this.emailCifrado = datos.emailCifrado();
+        this.telefonoMovilCifrado = datos.telefonoMovilCifrado();
+        this.telefonoFijoCifrado = datos.telefonoFijoCifrado();
+        this.direccionCifrada = datos.direccionCifrada();
     }
 
     public void darDeBaja(LocalDate fecha, MotivoBaja motivo) {
@@ -102,19 +140,20 @@ public class Hermano {
         this.motivoBaja = motivo;
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getHermandadId() {
-        return hermandadId;
-    }
-
-    public LocalDate getFechaAlta() {
-        return fechaAlta;
-    }
-
-    public EstadoHermano getEstado() {
-        return estado;
-    }
+    public UUID getId() { return id; }
+    public UUID getHermandadId() { return hermandadId; }
+    public String getNombre() { return nombre; }
+    public String getApellido1() { return apellido1; }
+    public String getApellido2() { return apellido2; }
+    public LocalDate getFechaNacimiento() { return fechaNacimiento; }
+    public LocalDate getFechaAlta() { return fechaAlta; }
+    public EstadoHermano getEstado() { return estado; }
+    public LocalDate getFechaBaja() { return fechaBaja; }
+    public MotivoBaja getMotivoBaja() { return motivoBaja; }
+    public byte[] getDniCifrado() { return dniCifrado; }
+    public byte[] getEmailCifrado() { return emailCifrado; }
+    public byte[] getTelefonoMovilCifrado() { return telefonoMovilCifrado; }
+    public byte[] getTelefonoFijoCifrado() { return telefonoFijoCifrado; }
+    public byte[] getDireccionCifrada() { return direccionCifrada; }
+    public Integer getVersion() { return version; }
 }

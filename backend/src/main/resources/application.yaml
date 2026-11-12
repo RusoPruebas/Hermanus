@@ -42,3 +42,9 @@ server:
       cookie:
         http-only: true
         same-site: lax
+
+hermanus:
+  cifrado:
+    # Clave maestra en Base64 (32 bytes). OBLIGATORIA: sin ella la app no arranca.
+    # Nunca en el repositorio para producción: se pasa como variable de entorno.
+    clave-maestra: ${HERMANUS_CLAVE_MAESTRA}

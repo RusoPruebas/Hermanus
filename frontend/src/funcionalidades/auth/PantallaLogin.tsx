@@ -31,41 +31,56 @@ export function PantallaLogin({ alEntrar }: Props) {
   }
 
   return (
-    <main className="centrado">
-      <form className="tarjeta" onSubmit={entrar} noValidate>
-        <h1>Hermanus</h1>
-        <p className="subtitulo">Gestión de la hermandad</p>
+    <div className="login">
+      <section className="login-marca">
+        <div className="login-logo">
+          <span className="login-sello" aria-hidden="true">H</span>
+          <span className="marca">Hermanus</span>
+        </div>
+        <div className="login-mensaje">
+          <div className="filete" />
+          <h1>La secretaría y la tesorería de tu hermandad, en un solo lugar.</h1>
+          <p>Censo de hermanos, cuotas y recibos, actas de cabildo. Ordenado, seguro y fácil de usar.</p>
+        </div>
+        <p className="login-pie">Datos protegidos y alojados en la Unión Europea</p>
+      </section>
 
-        <label htmlFor="email">Correo electrónico</label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="username"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+      <section className="login-formulario">
+        <form onSubmit={entrar} noValidate>
+          <h2>Bienvenido</h2>
+          <p className="subtitulo">Entra con tu correo electrónico y tu contraseña.</p>
 
-        <label htmlFor="password">Contraseña</label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+          <label htmlFor="email">Correo electrónico</label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
 
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
+          <label htmlFor="password">Contraseña</label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
 
-        <button type="submit" disabled={enviando || !email || !password}>
-          {enviando ? 'Entrando…' : 'Entrar'}
-        </button>
-      </form>
-    </main>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button type="submit" disabled={enviando || !email || !password}>
+            {enviando ? 'Entrando…' : 'Entrar'}
+          </button>
+        </form>
+      </section>
+    </div>
   )
 }

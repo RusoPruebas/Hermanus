@@ -4,3 +4,9 @@
 spring:
   flyway:
     locations: classpath:db/migration,classpath:db/demo
+
+hermanus:
+  cifrado:
+    # Clave SOLO de desarrollo (datos ficticios). La de producción será otra
+    # y vivirá únicamente en las variables de entorno del servidor.
+    clave-maestra: Vc187FtrpJHxLQ9iXERk4iWLL733ArBkBQy3Pf9Zis4=

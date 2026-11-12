@@ -5,3 +5,7 @@
 spring:
   flyway:
     locations: classpath:db/migration,classpath:db/demo,classpath:db/testdata
+
+hermanus:
+  cifrado:
+    clave-maestra: eG7aSraSz65ZNxEWzvFJ9tFA38duLoKZcVynlHwuRgs=

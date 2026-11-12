@@ -1,5 +1,8 @@
 package es.hermanus;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 import java.time.Duration;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,9 +35,11 @@ import org.testcontainers.utility.MountableFile;
 @ActiveProfiles("test")
 public abstract class PruebaIntegracion {
 
+    private static final String PASSWORD_ADMIN = "postgres_test";
+
     private static final GenericContainer<?> POSTGRES =
             new GenericContainer<>(DockerImageName.parse("postgres:17-alpine"))
-                    .withEnv("POSTGRES_PASSWORD", "postgres_test")
+                    .withEnv("POSTGRES_PASSWORD", PASSWORD_ADMIN)
                     .withCopyFileToContainer(
                             MountableFile.forHostPath("../infra/postgres/init.sql"),
                             "/docker-entrypoint-initdb.d/01-init.sql")
@@ -47,16 +52,27 @@ public abstract class PruebaIntegracion {
         POSTGRES.start();
     }
 
+    private static String urlJdbc() {
+        return "jdbc:postgresql://" + POSTGRES.getHost() + ":" + POSTGRES.getMappedPort(5432) + "/hermanus";
+    }
+
     @DynamicPropertySource
     static void conexionBaseDeDatos(DynamicPropertyRegistry propiedades) {
-        String url = "jdbc:postgresql://" + POSTGRES.getHost() + ":"
-                + POSTGRES.getMappedPort(5432) + "/hermanus";
-        propiedades.add("spring.datasource.url", () -> url);
+        propiedades.add("spring.datasource.url", PruebaIntegracion::urlJdbc);
         propiedades.add("spring.datasource.username", () -> "app_runtime");
         propiedades.add("spring.datasource.password", () -> "runtime_dev");
-        propiedades.add("spring.flyway.url", () -> url);
+        propiedades.add("spring.flyway.url", PruebaIntegracion::urlJdbc);
         propiedades.add("spring.flyway.user", () -> "app_migraciones");
         propiedades.add("spring.flyway.password", () -> "migraciones_dev");
+    }
+
+    /**
+     * Conexión como administrador, SOLO para que los tests inspeccionen la base
+     * de datos "por debajo" de la aplicación (p. ej. comprobar que un dato está
+     * realmente cifrado). La aplicación nunca usa este usuario.
+     */
+    protected static Connection conexionAdministrador() throws SQLException {
+        return DriverManager.getConnection(urlJdbc(), "postgres", PASSWORD_ADMIN);
     }
 
     @Autowired

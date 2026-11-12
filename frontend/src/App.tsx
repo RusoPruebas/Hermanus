@@ -1,14 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { api, type Membresia, type Rol, type UsuarioActual } from './api/cliente'
 import { PantallaLogin } from './funcionalidades/auth/PantallaLogin'
 import { PantallaCenso } from './funcionalidades/censo/PantallaCenso'
+import { PantallaFicha } from './funcionalidades/censo/PantallaFicha'
+import { PantallaAlta } from './funcionalidades/censo/PantallaAlta'
 
-const NOMBRE_ROL: Record<Rol, string> = {
+export const NOMBRE_ROL: Record<Rol, string> = {
   HERMANO_MAYOR: 'Hermano Mayor',
   SECRETARIO: 'Secretaría',
   TESORERO: 'Tesorería',
   JUNTA: 'Junta de Gobierno',
 }
+
+// Pantalla dentro de la hermandad. (Con React Router cada una tendrá su URL; llegará en la Fase 3.)
+type Vista = { tipo: 'censo' } | { tipo: 'ficha'; id: string } | { tipo: 'alta' }
 
 type Estado =
   | { tipo: 'comprobando' }
@@ -18,6 +23,7 @@ type Estado =
 export default function App() {
   const [estado, setEstado] = useState<Estado>({ tipo: 'comprobando' })
   const [hermandad, setHermandad] = useState<Membresia | null>(null)
+  const [vista, setVista] = useState<Vista>({ tipo: 'censo' })
 
   // Al abrir la app: preparar CSRF y comprobar si ya había una sesión abierta.
   useEffect(() => {
@@ -31,7 +37,12 @@ export default function App() {
   function entrar(usuario: UsuarioActual) {
     setEstado({ tipo: 'con-sesion', usuario })
     // Si solo pertenece a una hermandad, entramos directamente en ella.
-    setHermandad(usuario.hermandades.length === 1 ? usuario.hermandades[0] : null)
+    elegirHermandad(usuario.hermandades.length === 1 ? usuario.hermandades[0] : null)
+  }
+
+  function elegirHermandad(m: Membresia | null) {
+    setHermandad(m)
+    setVista({ tipo: 'censo' })
   }
 
   async function salir() {
@@ -50,51 +61,147 @@ export default function App() {
 
   const { usuario } = estado
 
-  return (
-    <>
-      <header className="cabecera">
-        <div>
-          <strong className="marca">Hermanus</strong>
-          {hermandad && <span className="hermandad-actual">{hermandad.hermandad}</span>}
+  if (!hermandad) {
+    return (
+      <main className="selector">
+        <div className="selector-caja">
+          <span className="marca-grande">Hermanus</span>
+          <h1>¿Con qué hermandad quiere trabajar?</h1>
+          {usuario.hermandades.length === 0 && (
+            <p className="aviso">Su usuario todavía no pertenece a ninguna hermandad.</p>
+          )}
+          <ul className="lista-hermandades">
+            {usuario.hermandades.map((m) => (
+              <li key={m.slug}>
+                <button onClick={() => elegirHermandad(m)}>
+                  <span className="nombre">{m.hermandad}</span>
+                  <span className="cargo">{m.cargo ?? NOMBRE_ROL[m.rol]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button className="enlace" onClick={salir}>Cerrar sesión</button>
         </div>
-        <div className="usuario">
-          <span>
-            {usuario.nombre}
-            {hermandad && ` · ${hermandad.cargo ?? NOMBRE_ROL[hermandad.rol]}`}
-          </span>
-          {hermandad && usuario.hermandades.length > 1 && (
-            <button className="secundario" onClick={() => setHermandad(null)}>
+      </main>
+    )
+  }
+
+  return (
+    <div className="aplicacion">
+      <nav className="lateral" aria-label="Menú principal">
+        <div className="lateral-marca">
+          <span className="marca">Hermanus</span>
+          <span className="lateral-hermandad">{hermandad.hermandad}</span>
+        </div>
+
+        <div className="lateral-menu">
+          <ElementoMenu activo icono={<IconoCenso />} alPulsar={() => setVista({ tipo: 'censo' })}>
+            Censo
+          </ElementoMenu>
+          <ElementoMenu icono={<IconoRecibo />} proximamente>
+            Cuotas y recibos
+          </ElementoMenu>
+          <ElementoMenu icono={<IconoActa />} proximamente>
+            Actas
+          </ElementoMenu>
+        </div>
+
+        <div className="lateral-usuario">
+          <strong>{usuario.nombre}</strong>
+          <span>{hermandad.cargo ?? NOMBRE_ROL[hermandad.rol]}</span>
+          {usuario.hermandades.length > 1 && (
+            <button className="enlace-claro" onClick={() => elegirHermandad(null)}>
               Cambiar de hermandad
             </button>
           )}
-          <button className="secundario" onClick={salir}>
-            Cerrar sesión
-          </button>
+          <button className="enlace-claro" onClick={salir}>Cerrar sesión</button>
         </div>
-      </header>
+      </nav>
 
       <main className="contenido">
-        {hermandad ? (
-          <PantallaCenso hermandad={hermandad} />
-        ) : (
-          <section>
-            <h2>¿Con qué hermandad quiere trabajar?</h2>
-            {usuario.hermandades.length === 0 && (
-              <p className="aviso">Su usuario todavía no pertenece a ninguna hermandad.</p>
-            )}
-            <ul className="lista-hermandades">
-              {usuario.hermandades.map((m) => (
-                <li key={m.slug}>
-                  <button onClick={() => setHermandad(m)}>
-                    <span className="nombre">{m.hermandad}</span>
-                    <span className="cargo">{m.cargo ?? NOMBRE_ROL[m.rol]}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
+        {vista.tipo === 'censo' && (
+          <PantallaCenso
+            hermandad={hermandad}
+            alVerFicha={(id) => setVista({ tipo: 'ficha', id })}
+            alNuevo={() => setVista({ tipo: 'alta' })}
+          />
+        )}
+        {vista.tipo === 'ficha' && (
+          <PantallaFicha hermandad={hermandad} hermanoId={vista.id} alVolver={() => setVista({ tipo: 'censo' })} />
+        )}
+        {vista.tipo === 'alta' && (
+          <PantallaAlta
+            hermandad={hermandad}
+            alCancelar={() => setVista({ tipo: 'censo' })}
+            alCrear={(id) => setVista({ tipo: 'ficha', id })}
+          />
         )}
       </main>
-    </>
+    </div>
+  )
+}
+
+interface PropsMenu {
+  children: ReactNode
+  icono: ReactNode
+  activo?: boolean
+  proximamente?: boolean
+  alPulsar?: () => void
+}
+
+function ElementoMenu({ children, icono, activo, proximamente, alPulsar }: PropsMenu) {
+  return (
+    <button
+      className={`menu-elemento ${activo ? 'menu-activo' : ''}`}
+      aria-current={activo ? 'page' : undefined}
+      disabled={proximamente}
+      onClick={alPulsar}
+    >
+      {icono}
+      <span>{children}</span>
+      {proximamente && <span className="menu-proximamente">Próximamente</span>}
+    </button>
+  )
+}
+
+const propsIcono = {
+  width: 22,
+  height: 22,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.8,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+  'aria-hidden': true,
+}
+
+function IconoCenso() {
+  return (
+    <svg {...propsIcono}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" />
+      <circle cx="17" cy="9" r="2.6" />
+      <path d="M16 14.6c2.6.2 4.6 1.9 5.4 5.4" />
+    </svg>
+  )
+}
+
+function IconoRecibo() {
+  return (
+    <svg {...propsIcono}>
+      <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+      <path d="M9 8h6M9 12h6" />
+    </svg>
+  )
+}
+
+function IconoActa() {
+  return (
+    <svg {...propsIcono}>
+      <path d="M7 3h7l5 5v13H7z" />
+      <path d="M14 3v5h5" />
+      <path d="M10 13h6M10 17h6" />
+    </svg>
   )
 }

@@ -1,27 +1,30 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api, ErrorApi, type HermanoResumen, type Membresia } from '../../api/cliente'
+import { api, ErrorApi, formatoFecha, type HermanoResumen, type Membresia } from '../../api/cliente'
 
 interface Props {
   hermandad: Membresia
+  alVerFicha: (id: string) => void
+  alNuevo: () => void
 }
+
+type Filtro = 'ACTIVOS' | 'BAJAS' | 'TODOS'
+
+const FILTROS: { id: Filtro; texto: string }[] = [
+  { id: 'ACTIVOS', texto: 'Activos' },
+  { id: 'BAJAS', texto: 'Bajas' },
+  { id: 'TODOS', texto: 'Todos' },
+]
 
 // "García" y "garcia" deben coincidir: muchos usuarios no escriben tildes.
 function normalizar(texto: string): string {
   return texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 }
 
-// La API envía fechas sin hora ("1968-03-01"). Se formatean a mano para no
-// pasar por Date, que las interpreta en UTC y puede mostrar el día anterior.
-function formatoFecha(fechaIso: string): string {
-  const [anio, mes, dia] = fechaIso.split('-')
-  return `${dia}/${mes}/${anio}`
-}
-
-export function PantallaCenso({ hermandad }: Props) {
+export function PantallaCenso({ hermandad, alVerFicha, alNuevo }: Props) {
   const [hermanos, setHermanos] = useState<HermanoResumen[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busqueda, setBusqueda] = useState('')
-  const [verBajas, setVerBajas] = useState(false)
+  const [filtro, setFiltro] = useState<Filtro>('ACTIVOS')
 
   useEffect(() => {
     let vigente = true
@@ -47,74 +50,115 @@ export function PantallaCenso({ hermandad }: Props) {
     const termino = normalizar(busqueda.trim())
     return (hermanos ?? []).filter(
       (h) =>
-        (verBajas || h.estado === 'ACTIVO') &&
+        (filtro === 'TODOS' || (filtro === 'ACTIVOS' ? h.estado === 'ACTIVO' : h.estado === 'BAJA')) &&
         (termino === '' || normalizar(h.nombreCompleto).includes(termino)),
     )
-  }, [hermanos, busqueda, verBajas])
+  }, [hermanos, busqueda, filtro])
 
-  if (error) {
-    return (
-      <p className="aviso" role="alert">
-        {error}
-      </p>
-    )
-  }
-  if (!hermanos) {
-    return <p>Cargando el censo…</p>
-  }
-
-  const activos = hermanos.filter((h) => h.estado === 'ACTIVO').length
+  const resumen = useMemo(() => {
+    const activos = (hermanos ?? []).filter((h) => h.estado === 'ACTIVO')
+    const media = activos.length
+      ? Math.round(activos.reduce((suma, h) => suma + h.aniosAntiguedad, 0) / activos.length)
+      : 0
+    return { activos: activos.length, bajas: (hermanos?.length ?? 0) - activos.length, media }
+  }, [hermanos])
 
   return (
-    <section>
-      <h2>Censo de hermanos</h2>
-      <p className="resumen">
-        {activos} hermanos activos · {hermanos.length - activos} bajas
-      </p>
+    <>
+      <header className="cabecera-pagina">
+        <div>
+          <span className="antetitulo">{hermandad.hermandad}</span>
+          <h1>Censo de hermanos</h1>
+        </div>
+        {hermandad.rol === 'SECRETARIO' && <button onClick={alNuevo}>+ Nuevo hermano</button>}
+      </header>
 
-      <div className="filtros">
-        <label htmlFor="buscar">Buscar por nombre o apellidos</label>
-        <input
-          id="buscar"
-          type="search"
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Ejemplo: garcia"
-        />
-        <label className="casilla">
-          <input
-            type="checkbox"
-            checked={verBajas}
-            onChange={(e) => setVerBajas(e.target.checked)}
-          />
-          Mostrar también las bajas
-        </label>
-      </div>
+      {error && (
+        <p className="aviso" role="alert">
+          {error}
+        </p>
+      )}
+      {!error && !hermanos && <p>Cargando el censo…</p>}
 
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Nº</th>
-            <th scope="col">Apellidos y nombre</th>
-            <th scope="col">Fecha de alta</th>
-            <th scope="col">Antigüedad</th>
-            <th scope="col">Estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          {visibles.map((h) => (
-            <tr key={h.numeroRegistro} className={h.estado === 'BAJA' ? 'baja' : undefined}>
-              <td className="numero">{h.numeroHermano ?? '—'}</td>
-              <td>{h.nombreCompleto}</td>
-              <td>{formatoFecha(h.fechaAlta)}</td>
-              <td>{h.aniosAntiguedad} años</td>
-              <td>{h.estado === 'ACTIVO' ? 'Activo' : 'Baja'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {hermanos && (
+        <>
+          <div className="tarjetas-resumen">
+            <div className="tarjeta-resumen">
+              <span>Hermanos activos</span>
+              <strong>{resumen.activos}</strong>
+            </div>
+            <div className="tarjeta-resumen">
+              <span>Bajas registradas</span>
+              <strong>{resumen.bajas}</strong>
+            </div>
+            <div className="tarjeta-resumen">
+              <span>Antigüedad media</span>
+              <strong>{resumen.media} años</strong>
+            </div>
+          </div>
 
-      {visibles.length === 0 && <p>No hay hermanos que coincidan con la búsqueda.</p>}
-    </section>
+          <section className="panel">
+            <div className="panel-filtros">
+              <div className="campo-busqueda">
+                <label htmlFor="buscar">Buscar hermano</label>
+                <input
+                  id="buscar"
+                  type="search"
+                  value={busqueda}
+                  onChange={(e) => setBusqueda(e.target.value)}
+                  placeholder="Nombre o apellidos, con o sin tildes"
+                />
+              </div>
+              <div className="segmentado" role="group" aria-label="Filtrar por estado">
+                {FILTROS.map((f) => (
+                  <button
+                    key={f.id}
+                    aria-pressed={filtro === f.id}
+                    className={filtro === f.id ? 'segmento-activo' : ''}
+                    onClick={() => setFiltro(f.id)}
+                  >
+                    {f.texto}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="tabla-desplazable">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Nº</th>
+                    <th scope="col">Hermano</th>
+                    <th scope="col">Fecha de alta</th>
+                    <th scope="col">Antigüedad</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col"><span className="solo-lectores">Acciones</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibles.map((h) => (
+                    <tr key={h.id} className={h.estado === 'BAJA' ? 'baja' : undefined}>
+                      <td className="numero">{h.numeroHermano ?? '—'}</td>
+                      <td className="nombre-hermano">{h.nombreCompleto}</td>
+                      <td>{formatoFecha(h.fechaAlta)}</td>
+                      <td>{h.estado === 'ACTIVO' ? `${h.aniosAntiguedad} años` : '—'}</td>
+                      <td>
+                        <span className={`pastilla ${h.estado === 'ACTIVO' ? 'pastilla-activo' : 'pastilla-baja'}`}>
+                          {h.estado === 'ACTIVO' ? 'Activo' : 'Baja'}
+                        </span>
+                      </td>
+                      <td className="derecha">
+                        <button className="enlace" onClick={() => alVerFicha(h.id)}>Ver ficha</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {visibles.length === 0 && <p className="sin-resultados">No hay hermanos que coincidan con la búsqueda.</p>}
+          </section>
+        </>
+      )}
+    </>
   )
 }
