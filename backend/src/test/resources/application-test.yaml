@@ -1,0 +1,6 @@
+# Perfil "test": la conexión la fija PruebaIntegracion (contenedor de
+# Testcontainers). Aquí solo añadimos los datos ficticios de demostración,
+# que sirven como datos de partida (fixtures) para los tests.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo
