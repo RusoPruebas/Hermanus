@@ -1,0 +1,72 @@
+# Integración continua de Hermanus: en cada push y pull request a main se
+# ejecutan los tests del backend y se compila el frontend. Si algo falla,
+# el commit aparece con una ❌ en GitHub.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Si llega un push nuevo a la misma rama, se cancela la ejecución anterior.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (tests con PostgreSQL real)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      # Caché de dependencias de Gradle entre ejecuciones (más rápido).
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # Docker ya viene en los runners de GitHub: Testcontainers lo usa
+      # para levantar PostgreSQL con el mismo init.sql que en local.
+      - name: Tests
+        run: |
+          chmod +x gradlew
+          ./gradlew test
+
+      - name: Informe de tests (si fallan)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-tests-backend
+          path: backend/build/reports/tests/test
+
+  frontend:
+    name: Frontend (tipos y compilación)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Node.js LTS
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # npm ci instala exactamente lo que dice package-lock.json.
+      - run: npm ci
+      - run: npm run build
