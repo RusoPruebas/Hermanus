@@ -1,0 +1,20 @@
+# Entorno de DESARROLLO local. Las contraseñas de aquí solo valen en tu equipo.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: hermanus-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
