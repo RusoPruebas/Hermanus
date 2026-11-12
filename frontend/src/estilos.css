@@ -371,3 +371,13 @@ button.enlace-claro:hover:not(:disabled) { background: none; text-decoration: un
 /* ---------- Ficha ---------- */
 .rejilla-ficha { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
 .titulo-ficha h2 { font-size: 2.3rem; }
+
+
+@media (min-width: 861px) {
+  .lateral {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+}
