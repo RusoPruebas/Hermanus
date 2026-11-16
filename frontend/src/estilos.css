@@ -372,7 +372,7 @@ button.enlace-claro:hover:not(:disabled) { background: none; text-decoration: un
 .rejilla-ficha { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
 .titulo-ficha h2 { font-size: 2.3rem; }
 
-
+/* Menú lateral fijo: ocupa toda la altura y no se desplaza con el contenido. */
 @media (min-width: 861px) {
   .lateral {
     position: sticky;
@@ -381,3 +381,91 @@ button.enlace-claro:hover:not(:disabled) { background: none; text-decoration: un
     overflow-y: auto;
   }
 }
+
+/* ---------- Ficha: botones de la cabecera ---------- */
+.botones-ficha { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* ---------- Formulario de edición ---------- */
+.formulario-edicion { display: grid; gap: 1.5rem; max-width: 900px; }
+.formulario-edicion fieldset { margin: 0; min-width: 0; }
+.formulario-edicion legend {
+  font-family: var(--serifa);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--primario);
+  padding: 0 0.4rem;
+}
+.campo label { margin-top: 0.9rem; }
+.campo-erroneo { border-color: var(--peligro) !important; background: #fffafa !important; }
+.error-campo { margin: 0.35rem 0 0; color: var(--peligro); font-weight: 600; font-size: 0.92rem; }
+.ayuda { margin: 0.35rem 0 0; color: var(--texto-suave); font-size: 0.88rem; }
+.tres-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); column-gap: 1.2rem; }
+.formulario-edicion .acciones { margin-top: 0; }
+
+/* =====================================================================
+   Cuotas y recibos
+   ===================================================================== */
+.pestanas { display: inline-flex; margin-bottom: 1.6rem; }
+.exito {
+  background: #edf5ef; border-left: 6px solid #2d5a3a; color: #1f3d28;
+  padding: 0.9rem 1.2rem; border-radius: 6px; font-weight: 600;
+}
+.aviso-compacto { padding: 0.6rem 0.9rem; margin: 0 0 0.8rem; font-size: 0.92rem; }
+
+a.boton-secundario, a.enlace-boton { text-decoration: none; }
+a.boton-secundario {
+  display: inline-flex; align-items: center; min-height: 50px; padding: 0 1.2rem;
+  border: 1.5px solid var(--primario); border-radius: 10px;
+  color: var(--primario); background: var(--superficie); font-weight: 600;
+}
+a.boton-secundario:hover { background: #f6eef0; }
+a.enlace-boton { color: var(--primario); font-weight: 600; padding: 0.4rem 0.3rem; }
+a.enlace-boton:hover { text-decoration: underline; }
+
+.formulario-linea { margin-bottom: 1.5rem; }
+.formulario-linea h3, .rejilla-cuotas h3, .panel-accion h3 { margin: 0 0 0.3rem; font-size: 1.35rem; }
+
+.lista-emisiones { display: grid; gap: 1.2rem; margin-top: 1.2rem; }
+.tarjeta-emision {
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: 16px; padding: 1.4rem 1.6rem;
+}
+.emision-titulo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.emision-titulo h3 { margin: 0; font-size: 1.45rem; }
+.emision-fechas { color: var(--texto-suave); font-size: 0.92rem; }
+.emision-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; margin: 1.1rem 0 0.9rem; }
+.emision-cifras dt { color: var(--texto-suave); font-size: 0.9rem; }
+.emision-cifras dd { margin: 0; font-family: var(--serifa); font-size: 1.7rem; font-weight: 600; }
+.barra-progreso { height: 10px; background: #efe9e2; border-radius: 999px; overflow: hidden; }
+.barra-progreso span { display: block; height: 100%; background: #2d5a3a; border-radius: 999px; }
+.acciones-emision { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.2rem; }
+
+.resumen-morosos { margin: 0; font-weight: 600; color: var(--peligro); }
+.importe-celda { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.numero-recibo { font-variant-numeric: tabular-nums; color: var(--texto-suave); white-space: nowrap; }
+.acciones-fila { white-space: nowrap; }
+.acciones-fila > * { margin-left: 0.4rem; }
+
+.pastilla-pendiente { background: #fbeedb; color: #8a4b0c; }
+.pastilla-vencido { background: #f8e1e1; color: var(--peligro); }
+
+.rejilla-cuotas { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; align-items: start; }
+.lista-cuotas { list-style: none; margin: 0.8rem 0 0; padding: 0; }
+.lista-cuotas li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 1rem; align-items: baseline;
+  padding: 0.75rem 0; border-bottom: 1px solid #efe9e2;
+}
+.lista-cuotas li:last-child { border-bottom: none; }
+
+.panel-accion { margin-bottom: 1.5rem; max-width: 720px; border-color: #c9d9cd; background: #fbfdfb; }
+.panel-peligro { border-color: #d9b3b3; background: #fffafa; }
+.panel-peligro h3 { color: var(--peligro); }
+
+.recibos-ficha { list-style: none; margin: 0; padding: 0; }
+.recibos-ficha li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem;
+  padding: 0.7rem 0; border-bottom: 1px solid #efe9e2;
+}
+.recibos-ficha li:last-child { border-bottom: none; }
+.recibos-ficha li div:first-child { display: flex; flex-direction: column; }
+.recibos-ficha li span { color: var(--texto-suave); font-size: 0.9rem; }
+.recibo-ficha-derecha { display: flex; align-items: center; gap: 0.5rem; }

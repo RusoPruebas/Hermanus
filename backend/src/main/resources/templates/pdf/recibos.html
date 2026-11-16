@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+<meta charset="UTF-8"/>
+<title th:text="${titulo}">Recibos</title>
+<style>
+  @page { size: A4; margin: 12mm 14mm; }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 10.5pt; color: #1f1a17; margin: 0; }
+
+  /* Tres recibos por folio: cada uno ocupa un tercio y nunca se parte entre páginas. */
+  .recibo {
+    height: 84mm;
+    box-sizing: border-box;
+    padding: 6mm 7mm;
+    border: 0.8pt solid #6b1e2e;
+    border-radius: 3mm;
+    margin-bottom: 6mm;
+    page-break-inside: avoid;
+    position: relative;
+  }
+  .recibo.ultimo-de-pagina { page-break-after: always; }
+
+  .cabecera { width: 100%; border-collapse: collapse; }
+  .cabecera td { vertical-align: top; padding: 0; }
+  .hermandad { font-family: 'Times New Roman', Times, serif; font-size: 13pt; font-weight: bold; color: #6b1e2e; }
+  .sede { font-size: 8.5pt; color: #5e5650; margin-top: 1mm; }
+  .titulo { text-align: right; }
+  .titulo .palabra { font-size: 9pt; letter-spacing: 2pt; color: #5e5650; }
+  .titulo .numero { font-size: 14pt; font-weight: bold; color: #1f1a17; }
+
+  .filete { border-top: 1.2pt solid #c9a45c; margin: 3mm 0 3mm; }
+
+  .datos { width: 100%; border-collapse: collapse; }
+  .datos td { padding: 1.4mm 0; vertical-align: top; }
+  .etiqueta { width: 32mm; color: #5e5650; font-size: 9pt; }
+  .valor { font-weight: bold; }
+
+  .pie { width: 100%; border-collapse: collapse; margin-top: 3mm; }
+  .pie td { vertical-align: bottom; padding: 0; }
+  .importe { font-size: 18pt; font-weight: bold; color: #6b1e2e; }
+  .firma { text-align: center; width: 60mm; font-size: 8.5pt; color: #5e5650; }
+  .linea-firma { border-top: 0.6pt solid #5e5650; margin-top: 12mm; padding-top: 1mm; }
+
+  .sello-pagado {
+    position: absolute; right: 9mm; top: 30mm;
+    border: 1.6pt solid #2d5a3a; color: #2d5a3a; border-radius: 2mm;
+    padding: 1.5mm 4mm; font-weight: bold; font-size: 11pt; text-align: center;
+  }
+  .sello-pagado .detalle { font-size: 7.5pt; font-weight: normal; }
+  .sello-anulado { border-color: #9b1c1c; color: #9b1c1c; }
+</style>
+</head>
+<body>
+  <div th:each="r, it : ${recibos}"
+       th:class="${(it.count % 3 == 0 and not it.last) ? 'recibo ultimo-de-pagina' : 'recibo'}">
+
+    <table class="cabecera">
+      <tr>
+        <td>
+          <div class="hermandad" th:text="${hermandad.nombre}">Hermandad</div>
+          <div class="sede">
+            <span th:if="${hermandad.sede}" th:text="${hermandad.sede}">Sede</span>
+            <span th:if="${hermandad.cif}" th:text="${' · CIF ' + hermandad.cif}">CIF</span>
+          </div>
+        </td>
+        <td class="titulo">
+          <div class="palabra">RECIBO</div>
+          <div class="numero" th:text="${'Nº ' + r.numero}">Nº 2026/000001</div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="filete"></div>
+
+    <table class="datos">
+      <tr>
+        <td class="etiqueta">Hermano/a</td>
+        <td class="valor" th:text="${r.titular}">Nombre</td>
+      </tr>
+      <tr>
+        <td class="etiqueta">Nº de hermano</td>
+        <td class="valor" th:text="${r.numeroHermano}">1</td>
+      </tr>
+      <tr>
+        <td class="etiqueta">Concepto</td>
+        <td class="valor" th:text="${r.concepto}">Cuota anual 2026</td>
+      </tr>
+      <tr>
+        <td class="etiqueta">Vencimiento</td>
+        <td class="valor" th:text="${r.vencimiento}">31/12/2026</td>
+      </tr>
+    </table>
+
+    <div th:if="${r.pagado}" class="sello-pagado">
+      PAGADO
+      <div class="detalle" th:text="${r.detallePago}">01/02/2026 · Efectivo</div>
+    </div>
+    <div th:if="${r.anulado}" class="sello-pagado sello-anulado">ANULADO</div>
+
+    <table class="pie">
+      <tr>
+        <td class="importe" th:text="${r.importe}">30,00 €</td>
+        <td class="firma">
+          <div class="linea-firma">Recibí. El Tesorero</div>
+        </td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>

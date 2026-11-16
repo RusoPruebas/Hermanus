@@ -32,3 +32,34 @@ INSERT INTO usuario_hermandad (usuario_id, hermandad_id, rol) VALUES
     ('e2000000-0000-4000-8000-000000000001', 'e0000000-0000-4000-8000-000000000009', 'SECRETARIO'),
     ('e2000000-0000-4000-8000-000000000002', 'e0000000-0000-4000-8000-000000000009', 'TESORERO')
 ON CONFLICT DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- Hermandad para tests de CUOTAS: 3 hermanos activos y 1 baja.
+-- -----------------------------------------------------------------------------
+INSERT INTO hermandad (id, slug, nombre) VALUES
+    ('f0000000-0000-4000-8000-000000000009', 'test-cuotas', 'Hermandad de Pruebas de Cuotas (TEST)')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO hermano (id, hermandad_id, numero_registro, nombre, apellido1, fecha_alta, fecha_antiguedad,
+                     estado, fecha_baja, motivo_baja) VALUES
+    ('f1000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000009', 1, 'Pedro', 'Primero', '1980-01-01', '1980-01-01', 'ACTIVO', NULL, NULL),
+    ('f1000000-0000-4000-8000-000000000002', 'f0000000-0000-4000-8000-000000000009', 2, 'Sara',  'Segunda', '1990-01-01', '1990-01-01', 'ACTIVO', NULL, NULL),
+    ('f1000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000009', 3, 'Tomás', 'Tercero', '2000-01-01', '2000-01-01', 'ACTIVO', NULL, NULL),
+    ('f1000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000009', 4, 'Berta', 'Baja',    '1985-01-01', '1985-01-01', 'BAJA', '2020-01-01', 'VOLUNTARIA')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO contador (hermandad_id, clave, ultimo) VALUES
+    ('f0000000-0000-4000-8000-000000000009', 'HERMANO', 4)
+ON CONFLICT (hermandad_id, clave) DO NOTHING;
+
+INSERT INTO usuario (id, email, password_hash, nombre) VALUES
+    ('f2000000-0000-4000-8000-000000000001', 'tesorero-cuotas@test.es',
+     '{bcrypt}$2a$10$QSgfSa3WwPVs0BEc5.MQiujX6OiFauBwaQNCYBiUhdUhEYsyMe7G.', 'Tesorero de cuotas'),
+    ('f2000000-0000-4000-8000-000000000002', 'secretario-cuotas@test.es',
+     '{bcrypt}$2a$10$QSgfSa3WwPVs0BEc5.MQiujX6OiFauBwaQNCYBiUhdUhEYsyMe7G.', 'Secretario de cuotas')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO usuario_hermandad (usuario_id, hermandad_id, rol) VALUES
+    ('f2000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000009', 'TESORERO'),
+    ('f2000000-0000-4000-8000-000000000002', 'f0000000-0000-4000-8000-000000000009', 'SECRETARIO')
+ON CONFLICT DO NOTHING;

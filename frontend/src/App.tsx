@@ -1,9 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { api, type Membresia, type Rol, type UsuarioActual } from './api/cliente'
+import { api, puedeVerCuotas, type Membresia, type ResumenEmision, type Rol, type UsuarioActual } from './api/cliente'
 import { PantallaLogin } from './funcionalidades/auth/PantallaLogin'
 import { PantallaCenso } from './funcionalidades/censo/PantallaCenso'
 import { PantallaFicha } from './funcionalidades/censo/PantallaFicha'
 import { PantallaAlta } from './funcionalidades/censo/PantallaAlta'
+import { PantallaEditar } from './funcionalidades/censo/PantallaEditar'
+import { PantallaCuotas } from './funcionalidades/cuotas/PantallaCuotas'
+import { PantallaRecibos } from './funcionalidades/cuotas/PantallaRecibos'
 
 export const NOMBRE_ROL: Record<Rol, string> = {
   HERMANO_MAYOR: 'Hermano Mayor',
@@ -13,7 +16,13 @@ export const NOMBRE_ROL: Record<Rol, string> = {
 }
 
 // Pantalla dentro de la hermandad. (Con React Router cada una tendrá su URL; llegará en la Fase 3.)
-type Vista = { tipo: 'censo' } | { tipo: 'ficha'; id: string } | { tipo: 'alta' }
+type Vista =
+  | { tipo: 'censo' }
+  | { tipo: 'ficha'; id: string }
+  | { tipo: 'editar'; id: string }
+  | { tipo: 'alta' }
+  | { tipo: 'cuotas' }
+  | { tipo: 'recibos'; emision: ResumenEmision }
 
 type Estado =
   | { tipo: 'comprobando' }
@@ -86,6 +95,9 @@ export default function App() {
     )
   }
 
+  const enCuotas = vista.tipo === 'cuotas' || vista.tipo === 'recibos'
+  const enCenso = !enCuotas
+
   return (
     <div className="aplicacion">
       <nav className="lateral" aria-label="Menú principal">
@@ -95,12 +107,14 @@ export default function App() {
         </div>
 
         <div className="lateral-menu">
-          <ElementoMenu activo icono={<IconoCenso />} alPulsar={() => setVista({ tipo: 'censo' })}>
+          <ElementoMenu activo={enCenso} icono={<IconoCenso />} alPulsar={() => setVista({ tipo: 'censo' })}>
             Censo
           </ElementoMenu>
-          <ElementoMenu icono={<IconoRecibo />} proximamente>
-            Cuotas y recibos
-          </ElementoMenu>
+          {puedeVerCuotas(hermandad.rol) && (
+            <ElementoMenu activo={enCuotas} icono={<IconoRecibo />} alPulsar={() => setVista({ tipo: 'cuotas' })}>
+              Cuotas y recibos
+            </ElementoMenu>
+          )}
           <ElementoMenu icono={<IconoActa />} proximamente>
             Actas
           </ElementoMenu>
@@ -127,7 +141,29 @@ export default function App() {
           />
         )}
         {vista.tipo === 'ficha' && (
-          <PantallaFicha hermandad={hermandad} hermanoId={vista.id} alVolver={() => setVista({ tipo: 'censo' })} />
+          <PantallaFicha
+            hermandad={hermandad}
+            hermanoId={vista.id}
+            alVolver={() => setVista({ tipo: 'censo' })}
+            alEditar={() => setVista({ tipo: 'editar', id: vista.id })}
+          />
+        )}
+        {vista.tipo === 'editar' && (
+          <PantallaEditar
+            hermandad={hermandad}
+            hermanoId={vista.id}
+            alTerminar={() => setVista({ tipo: 'ficha', id: vista.id })}
+          />
+        )}
+        {vista.tipo === 'cuotas' && (
+          <PantallaCuotas
+            hermandad={hermandad}
+            alVerRecibos={(emision) => setVista({ tipo: 'recibos', emision })}
+            alVerHermano={(id) => setVista({ tipo: 'ficha', id })}
+          />
+        )}
+        {vista.tipo === 'recibos' && (
+          <PantallaRecibos hermandad={hermandad} emision={vista.emision} alVolver={() => setVista({ tipo: 'cuotas' })} />
         )}
         {vista.tipo === 'alta' && (
           <PantallaAlta

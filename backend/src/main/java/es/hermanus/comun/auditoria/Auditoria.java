@@ -27,7 +27,7 @@ import es.hermanus.comun.tenant.TenantContext;
 @Component
 public class Auditoria {
 
-    public enum Accion { CONSULTA, CREACION, MODIFICACION, BAJA }
+    public enum Accion { CONSULTA, CREACION, MODIFICACION, BAJA, DESCARGA }
 
     private static final String REGISTRAR = """
             INSERT INTO registro_auditoria (hermandad_id, usuario_id, accion, entidad, entidad_id, detalle, ip, user_agent)

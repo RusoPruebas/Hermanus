@@ -7,17 +7,20 @@ import {
   type Ficha,
   type Membresia,
   type MotivoBaja,
+  puedeVerCuotas,
 } from '../../api/cliente'
+import { TarjetaCuotas } from '../cuotas/TarjetaCuotas'
 
 interface Props {
   hermandad: Membresia
   hermanoId: string
   alVolver: () => void
+  alEditar: () => void
 }
 
 const hoy = () => new Date().toLocaleDateString('sv-SE') // AAAA-MM-DD en hora local
 
-export function PantallaFicha({ hermandad, hermanoId, alVolver }: Props) {
+export function PantallaFicha({ hermandad, hermanoId, alVolver, alEditar }: Props) {
   const [ficha, setFicha] = useState<Ficha | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [dniCompleto, setDniCompleto] = useState<string | null>(null)
@@ -91,10 +94,15 @@ export function PantallaFicha({ hermandad, hermanoId, alVolver }: Props) {
               : `Baja el ${formatoFecha(ficha.fechaBaja)}${ficha.motivoBaja ? ` · ${NOMBRE_MOTIVO[ficha.motivoBaja]}` : ''}`}
           </p>
         </div>
-        {puedeGestionar && ficha.estado === 'ACTIVO' && !mostrandoBaja && (
-          <button className="peligro" onClick={() => setMostrandoBaja(true)}>
-            Dar de baja
-          </button>
+        {puedeGestionar && !mostrandoBaja && (
+          <div className="botones-ficha">
+            <button onClick={alEditar}>Editar datos</button>
+            {ficha.estado === 'ACTIVO' && (
+              <button className="peligro" onClick={() => setMostrandoBaja(true)}>
+                Dar de baja
+              </button>
+            )}
+          </div>
         )}
       </header>
 
@@ -149,6 +157,8 @@ export function PantallaFicha({ hermandad, hermanoId, alVolver }: Props) {
             <dd>{direccion ?? 'No consta'}</dd>
           </dl>
         </section>
+
+        {puedeVerCuotas(hermandad.rol) && <TarjetaCuotas hermandad={hermandad} hermanoId={hermanoId} />}
 
         <section className="tarjeta-ficha">
           <h3>Historial</h3>
