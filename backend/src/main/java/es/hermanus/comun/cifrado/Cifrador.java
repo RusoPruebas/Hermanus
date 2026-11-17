@@ -53,13 +53,25 @@ public class Cifrador {
         if (texto == null) {
             return null;
         }
+        return cifrarBytes(texto.getBytes(StandardCharsets.UTF_8), contexto);
+    }
+
+    public String descifrar(byte[] datos, String contexto) {
+        if (datos == null) {
+            return null;
+        }
+        return new String(descifrarBytes(datos, contexto), StandardCharsets.UTF_8);
+    }
+
+    /** Cifra datos binarios (ficheros) con el mismo formato que los textos. */
+    public byte[] cifrarBytes(byte[] datos, String contexto) {
         try {
             byte[] iv = new byte[LONGITUD_IV];
             aleatorio.nextBytes(iv);
             Cipher cifrado = Cipher.getInstance("AES/GCM/NoPadding");
             cifrado.init(Cipher.ENCRYPT_MODE, claveCifrado, new GCMParameterSpec(BITS_ETIQUETA, iv));
             cifrado.updateAAD(contexto.getBytes(StandardCharsets.UTF_8));
-            byte[] resultado = cifrado.doFinal(texto.getBytes(StandardCharsets.UTF_8));
+            byte[] resultado = cifrado.doFinal(datos);
             return ByteBuffer.allocate(1 + LONGITUD_IV + resultado.length)
                     .put(VERSION).put(iv).put(resultado)
                     .array();
@@ -68,10 +80,7 @@ public class Cifrador {
         }
     }
 
-    public String descifrar(byte[] datos, String contexto) {
-        if (datos == null) {
-            return null;
-        }
+    public byte[] descifrarBytes(byte[] datos, String contexto) {
         if (datos.length < 1 + LONGITUD_IV || datos[0] != VERSION) {
             throw new IllegalStateException("Formato de dato cifrado no reconocido");
         }
@@ -80,8 +89,7 @@ public class Cifrador {
             cifrado.init(Cipher.DECRYPT_MODE, claveCifrado,
                     new GCMParameterSpec(BITS_ETIQUETA, datos, 1, LONGITUD_IV));
             cifrado.updateAAD(contexto.getBytes(StandardCharsets.UTF_8));
-            byte[] texto = cifrado.doFinal(datos, 1 + LONGITUD_IV, datos.length - 1 - LONGITUD_IV);
-            return new String(texto, StandardCharsets.UTF_8);
+            return cifrado.doFinal(datos, 1 + LONGITUD_IV, datos.length - 1 - LONGITUD_IV);
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("No se pudo descifrar el dato (¿manipulado o de otro contexto?)", e);
         }

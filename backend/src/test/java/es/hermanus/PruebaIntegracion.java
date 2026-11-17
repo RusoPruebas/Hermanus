@@ -2,6 +2,10 @@ package es.hermanus;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.Duration;
 
@@ -48,8 +52,19 @@ public abstract class PruebaIntegracion {
                     .waitingFor(Wait.forLogMessage(".*database system is ready to accept connections.*\\s", 2)
                             .withStartupTimeout(Duration.ofSeconds(90)));
 
+    /** Directorio temporal para los ficheros (actas firmadas...) durante los tests. */
+    protected static final Path DIRECTORIO_FICHEROS = directorioTemporal();
+
     static {
         POSTGRES.start();
+    }
+
+    private static Path directorioTemporal() {
+        try {
+            return Files.createTempDirectory("hermanus-ficheros-test");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static String urlJdbc() {
@@ -64,6 +79,8 @@ public abstract class PruebaIntegracion {
         propiedades.add("spring.flyway.url", PruebaIntegracion::urlJdbc);
         propiedades.add("spring.flyway.user", () -> "app_migraciones");
         propiedades.add("spring.flyway.password", () -> "migraciones_dev");
+        propiedades.add("hermanus.almacenamiento.tipo", () -> "local");
+        propiedades.add("hermanus.almacenamiento.directorio", DIRECTORIO_FICHEROS::toString);
     }
 
     /**

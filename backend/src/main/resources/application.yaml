@@ -28,6 +28,12 @@ spring:
     # transacción (y por tanto sin la hermandad fijada).
     open-in-view: false
 
+  # Subida de ficheros (actas en Word, más adelante escaneos firmados).
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 60MB
+
 management:
   endpoints:
     web:
@@ -48,3 +54,8 @@ hermanus:
     # Clave maestra en Base64 (32 bytes). OBLIGATORIA: sin ella la app no arranca.
     # Nunca en el repositorio para producción: se pasa como variable de entorno.
     clave-maestra: ${HERMANUS_CLAVE_MAESTRA}
+  # Ficheros (actas firmadas...). "local" = un directorio del disco; en producción
+  # se añadirá "s3". Los ficheros se guardan siempre cifrados.
+  almacenamiento:
+    tipo: ${HERMANUS_ALMACENAMIENTO_TIPO:local}
+    directorio: ${HERMANUS_ALMACENAMIENTO_DIR:./datos-ficheros}

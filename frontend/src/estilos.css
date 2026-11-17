@@ -469,3 +469,72 @@ a.enlace-boton:hover { text-decoration: underline; }
 .recibos-ficha li div:first-child { display: flex; flex-direction: column; }
 .recibos-ficha li span { color: var(--texto-suave); font-size: 0.9rem; }
 .recibo-ficha-derecha { display: flex; align-items: center; gap: 0.5rem; }
+
+/* =====================================================================
+   Actas
+   ===================================================================== */
+mark { background: #f3e2b3; color: inherit; padding: 0 0.1em; border-radius: 3px; }
+textarea {
+  width: 100%; font: inherit; padding: 0.7rem 0.9rem; resize: vertical;
+  border: 1.5px solid var(--borde-campo); border-radius: 10px; background: var(--superficie); color: var(--texto);
+}
+
+a.boton-primario {
+  display: inline-flex; align-items: center; min-height: 50px; padding: 0 1.3rem;
+  border-radius: 10px; background: var(--primario); color: #fff; font-weight: 700; text-decoration: none;
+}
+a.boton-primario:hover { background: var(--primario-hover); }
+
+.buscador-actas { margin-bottom: 1.5rem; }
+.buscador-actas .campo-busqueda label { margin-top: 0; }
+.resultados-actas { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.tarjeta-acta {
+  width: 100%; text-align: left; display: flex; flex-direction: column; gap: 0.4rem;
+  background: var(--superficie); color: var(--texto); font-weight: 400;
+  border: 1px solid var(--borde); border-radius: 14px; padding: 1.2rem 1.4rem;
+}
+.tarjeta-acta:hover:not(:disabled) { background: #fdfbf9; border-color: var(--primario); }
+.tarjeta-acta-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.tarjeta-acta-fecha { font-family: var(--serifa); font-size: 1.15rem; font-weight: 600; color: var(--primario); }
+.tarjeta-acta-tipo { color: var(--texto-suave); }
+.tarjeta-acta-titulo { font-size: 1.1rem; }
+.tarjeta-acta-fragmento { margin: 0; color: var(--texto-suave); line-height: 1.55; }
+
+.cabecera-acta { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem; margin: 0.5rem 0 1.5rem; }
+.cabecera-acta h1 { margin: 0.2rem 0; font-size: 2rem; color: var(--texto); }
+.cabecera-acta p { margin: 0.3rem 0 0; color: var(--texto-suave); }
+.acciones-acta { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.nota-firma { color: var(--texto-suave); font-size: 0.9rem; }
+
+.rejilla-acta { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
+@media (max-width: 900px) { .rejilla-acta { grid-template-columns: 1fr; } }
+.lista-asistentes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.lista-asistentes span { color: var(--texto-suave); }
+.orden-del-dia { margin: 0; padding-left: 1.4rem; display: grid; gap: 1.1rem; }
+.orden-del-dia .desarrollo { margin: 0.4rem 0 0; white-space: pre-line; }
+.orden-del-dia .acuerdo { margin: 0.5rem 0 0; border-left: 4px solid var(--dorado); padding: 0.3rem 0 0.3rem 0.8rem; background: #fdf9f0; }
+.orden-del-dia .acuerdo span { font-weight: 700; color: var(--primario); }
+
+.zona-peligro { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--borde); }
+
+.fila-lista { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) auto; gap: 1rem; align-items: end; }
+@media (max-width: 700px) { .fila-lista { grid-template-columns: 1fr; } }
+.fila-lista .quitar { margin-bottom: 0.4rem; }
+.formulario-edicion fieldset > button.secundario { margin-top: 1rem; }
+.punto-edicion { border: 1px solid #efe9e2; border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1rem; background: #fdfcfa; }
+.punto-edicion-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.punto-edicion-cabecera div { display: flex; gap: 0.4rem; align-items: center; }
+
+label.boton-fichero {
+  display: inline-flex; align-items: center; min-height: 52px; padding: 0 1.4rem; margin-top: 0.5rem;
+  border-radius: 10px; background: var(--primario); color: #fff; font-weight: 700; cursor: pointer;
+}
+label.boton-fichero:hover { background: var(--primario-hover); }
+#documentos:focus-visible + label, label.boton-fichero:focus-within { outline: 3px solid #1a5fb4; outline-offset: 2px; }
+.titulo-revision { font-size: 1.5rem; margin: 2rem 0 1rem; }
+.lista-revision { display: grid; gap: 1.2rem; }
+.revision-cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.revision-error { border-color: #d9b3b3; background: #fffafa; }
+.extracto { margin-top: 1rem; }
+.extracto summary { cursor: pointer; color: var(--primario); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.extracto p { white-space: pre-line; color: var(--texto-suave); background: #faf8f6; padding: 0.8rem 1rem; border-radius: 8px; }

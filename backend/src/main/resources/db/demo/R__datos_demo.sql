@@ -76,3 +76,27 @@ INSERT INTO usuario_hermandad (usuario_id, hermandad_id, rol, cargo) VALUES
     -- Hermano Mayor de la Cofradía de la Prueba.
     ('c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000002', 'HERMANO_MAYOR', 'Hermano Mayor')
 ON CONFLICT DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- Tipos de cabildo y actas históricas de DEMOSTRACIÓN (texto inventado).
+-- Las históricas simulan actas antiguas importadas de Word.
+-- -----------------------------------------------------------------------------
+INSERT INTO tipo_cabildo (id, hermandad_id, nombre) VALUES
+    ('ca000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'Cabildo General Ordinario'),
+    ('ca000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000001', 'Cabildo General Extraordinario'),
+    ('ca000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000001', 'Cabildo de Oficiales'),
+    ('ca000000-0000-4000-8000-000000000011', 'b0000000-0000-4000-8000-000000000002', 'Cabildo General'),
+    ('ca000000-0000-4000-8000-000000000012', 'b0000000-0000-4000-8000-000000000002', 'Junta de Gobierno')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO acta (id, hermandad_id, tipo_cabildo_id, numero, titulo, fecha, lugar, origen, estado, texto_plano) VALUES
+    ('ac000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'ca000000-0000-4000-8000-000000000003',
+     NULL, 'Cabildo de Oficiales de marzo', '2019-03-10', 'Casa Hermandad', 'IMPORTADA', 'HISTORICA',
+     'Cabildo de Oficiales celebrado el 10 de marzo de 2019 en la Casa Hermandad. 1. Lectura y aprobación del acta anterior. Se aprueba por unanimidad. 2. Estado del paso de misterio. El Mayordomo informa del deterioro del dorado del canasto. Acuerdo: se aprueba solicitar presupuestos para la restauración del paso de misterio. 3. Ruegos y preguntas. No hay.'),
+    ('ac000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000001', 'ca000000-0000-4000-8000-000000000001',
+     NULL, 'Cabildo General de Cuentas', '2021-06-20', 'Parroquia de San Ficticio', 'IMPORTADA', 'HISTORICA',
+     'Cabildo General Ordinario celebrado el 20 de junio de 2021. 1. Aprobación de las cuentas del ejercicio. El Mayordomo presenta las cuentas, que se aprueban por mayoría. 2. Presupuesto de la restauración. Se presenta el presupuesto del taller para la restauración del canasto del paso. Acuerdo: se aprueba el presupuesto y su financiación en tres ejercicios. 3. Cuota de hermano. Acuerdo: la cuota anual se mantiene sin cambios.'),
+    ('ac000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000001', 'ca000000-0000-4000-8000-000000000002',
+     NULL, 'Cabildo de Elecciones', '2023-11-12', 'Casa Hermandad', 'IMPORTADA', 'HISTORICA',
+     'Cabildo General Extraordinario de Elecciones celebrado el 12 de noviembre de 2023. 1. Constitución de la mesa electoral. 2. Votación de la única candidatura presentada. Acuerdo: queda elegida la nueva Junta de Gobierno para los próximos cuatro años. 3. Toma de posesión, que se celebrará tras la confirmación de la autoridad eclesiástica.')
+ON CONFLICT (id) DO NOTHING;

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { api, puedeVerCuotas, type Membresia, type ResumenEmision, type Rol, type UsuarioActual } from './api/cliente'
+import { api, puedeVerCenso, puedeVerCuotas, type Membresia, type ResumenEmision, type Rol, type UsuarioActual } from './api/cliente'
 import { PantallaLogin } from './funcionalidades/auth/PantallaLogin'
 import { PantallaCenso } from './funcionalidades/censo/PantallaCenso'
 import { PantallaFicha } from './funcionalidades/censo/PantallaFicha'
@@ -7,6 +7,10 @@ import { PantallaAlta } from './funcionalidades/censo/PantallaAlta'
 import { PantallaEditar } from './funcionalidades/censo/PantallaEditar'
 import { PantallaCuotas } from './funcionalidades/cuotas/PantallaCuotas'
 import { PantallaRecibos } from './funcionalidades/cuotas/PantallaRecibos'
+import { PantallaActas } from './funcionalidades/actas/PantallaActas'
+import { PantallaActa } from './funcionalidades/actas/PantallaActa'
+import { PantallaRedactarActa } from './funcionalidades/actas/PantallaRedactarActa'
+import { PantallaImportarActas } from './funcionalidades/actas/PantallaImportarActas'
 
 export const NOMBRE_ROL: Record<Rol, string> = {
   HERMANO_MAYOR: 'Hermano Mayor',
@@ -23,6 +27,10 @@ type Vista =
   | { tipo: 'alta' }
   | { tipo: 'cuotas' }
   | { tipo: 'recibos'; emision: ResumenEmision }
+  | { tipo: 'actas' }
+  | { tipo: 'acta'; id: string }
+  | { tipo: 'redactar-acta'; id?: string }
+  | { tipo: 'importar-actas' }
 
 type Estado =
   | { tipo: 'comprobando' }
@@ -51,7 +59,8 @@ export default function App() {
 
   function elegirHermandad(m: Membresia | null) {
     setHermandad(m)
-    setVista({ tipo: 'censo' })
+    // La Junta no tiene acceso al censo: entra directamente en Actas.
+    setVista(m && !puedeVerCenso(m.rol) ? { tipo: 'actas' } : { tipo: 'censo' })
   }
 
   async function salir() {
@@ -96,7 +105,8 @@ export default function App() {
   }
 
   const enCuotas = vista.tipo === 'cuotas' || vista.tipo === 'recibos'
-  const enCenso = !enCuotas
+  const enActas = ['actas', 'acta', 'redactar-acta', 'importar-actas'].includes(vista.tipo)
+  const enCenso = !enCuotas && !enActas
 
   return (
     <div className="aplicacion">
@@ -107,15 +117,17 @@ export default function App() {
         </div>
 
         <div className="lateral-menu">
-          <ElementoMenu activo={enCenso} icono={<IconoCenso />} alPulsar={() => setVista({ tipo: 'censo' })}>
-            Censo
-          </ElementoMenu>
+          {puedeVerCenso(hermandad.rol) && (
+            <ElementoMenu activo={enCenso} icono={<IconoCenso />} alPulsar={() => setVista({ tipo: 'censo' })}>
+              Censo
+            </ElementoMenu>
+          )}
           {puedeVerCuotas(hermandad.rol) && (
             <ElementoMenu activo={enCuotas} icono={<IconoRecibo />} alPulsar={() => setVista({ tipo: 'cuotas' })}>
               Cuotas y recibos
             </ElementoMenu>
           )}
-          <ElementoMenu icono={<IconoActa />} proximamente>
+          <ElementoMenu activo={enActas} icono={<IconoActa />} alPulsar={() => setVista({ tipo: 'actas' })}>
             Actas
           </ElementoMenu>
         </div>
@@ -164,6 +176,33 @@ export default function App() {
         )}
         {vista.tipo === 'recibos' && (
           <PantallaRecibos hermandad={hermandad} emision={vista.emision} alVolver={() => setVista({ tipo: 'cuotas' })} />
+        )}
+        {vista.tipo === 'actas' && (
+          <PantallaActas
+            hermandad={hermandad}
+            alVerActa={(id) => setVista({ tipo: 'acta', id })}
+            alRedactar={() => setVista({ tipo: 'redactar-acta' })}
+            alImportar={() => setVista({ tipo: 'importar-actas' })}
+          />
+        )}
+        {vista.tipo === 'acta' && (
+          <PantallaActa
+            hermandad={hermandad}
+            actaId={vista.id}
+            alVolver={() => setVista({ tipo: 'actas' })}
+            alEditar={() => setVista({ tipo: 'redactar-acta', id: vista.id })}
+          />
+        )}
+        {vista.tipo === 'redactar-acta' && (
+          <PantallaRedactarActa
+            hermandad={hermandad}
+            actaId={vista.id}
+            alGuardar={(id) => setVista({ tipo: 'acta', id })}
+            alCancelar={() => setVista(vista.id ? { tipo: 'acta', id: vista.id } : { tipo: 'actas' })}
+          />
+        )}
+        {vista.tipo === 'importar-actas' && (
+          <PantallaImportarActas hermandad={hermandad} alTerminar={() => setVista({ tipo: 'actas' })} />
         )}
         {vista.tipo === 'alta' && (
           <PantallaAlta

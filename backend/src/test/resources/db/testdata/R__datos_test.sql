@@ -63,3 +63,17 @@ INSERT INTO usuario_hermandad (usuario_id, hermandad_id, rol) VALUES
     ('f2000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000009', 'TESORERO'),
     ('f2000000-0000-4000-8000-000000000002', 'f0000000-0000-4000-8000-000000000009', 'SECRETARIO')
 ON CONFLICT DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- Actas: tipos de cabildo en "test-escritura" y un acta histórica.
+-- -----------------------------------------------------------------------------
+INSERT INTO tipo_cabildo (id, hermandad_id, nombre) VALUES
+    ('e3000000-0000-4000-8000-000000000001', 'e0000000-0000-4000-8000-000000000009', 'Cabildo General'),
+    ('e3000000-0000-4000-8000-000000000002', 'e0000000-0000-4000-8000-000000000009', 'Cabildo de Oficiales')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO acta (id, hermandad_id, tipo_cabildo_id, fecha, origen, estado, texto_plano) VALUES
+    ('e4000000-0000-4000-8000-000000000001', 'e0000000-0000-4000-8000-000000000009', 'e3000000-0000-4000-8000-000000000002',
+     '2018-02-02', 'IMPORTADA', 'HISTORICA',
+     'Cabildo de Oficiales de 2018. Acuerdo: se aprueba la compra de nuevas túnicas de nazareno.')
+ON CONFLICT (id) DO NOTHING;

@@ -58,6 +58,26 @@ async function peticion<T>(metodo: string, ruta: string, cuerpo?: unknown): Prom
   return (await respuesta.json()) as T
 }
 
+/** Envío de ficheros (multipart). El navegador pone el Content-Type con su separador. */
+async function enviarFormulario<T>(ruta: string, formulario: FormData): Promise<T> {
+  const cabeceras: Record<string, string> = { Accept: 'application/json' }
+  const token = leerCookie('XSRF-TOKEN')
+  if (token) {
+    cabeceras['X-XSRF-TOKEN'] = decodeURIComponent(token)
+  }
+  const respuesta = await fetch(ruta, { method: 'POST', headers: cabeceras, credentials: 'same-origin', body: formulario })
+  if (!respuesta.ok) {
+    let detalle: string | null = null
+    try {
+      detalle = ((await respuesta.json()) as { detail?: string }).detail ?? null
+    } catch {
+      // sin cuerpo JSON
+    }
+    throw new ErrorApi(respuesta.status, detalle)
+  }
+  return (await respuesta.json()) as T
+}
+
 // ---- Tipos que devuelve el backend ----
 
 export type Rol = 'HERMANO_MAYOR' | 'SECRETARIO' | 'TESORERO' | 'JUNTA'
@@ -193,6 +213,83 @@ export interface Moroso {
   vencidoDesde: string
 }
 
+export type EstadoActa = 'BORRADOR' | 'PENDIENTE_FIRMA' | 'FIRMADA' | 'HISTORICA'
+
+export interface TipoCabildo {
+  id: string
+  nombre: string
+  activo: boolean
+}
+
+export interface ResultadoActa {
+  id: string
+  numero: string | null
+  titulo: string | null
+  fecha: string
+  tipo: string
+  estado: EstadoActa
+  origen: 'NATIVA' | 'IMPORTADA'
+  fragmento: string | null
+}
+
+export interface AsistenteActa {
+  hermanoId?: string | null
+  nombre: string
+  cargo: string | null
+}
+
+export interface PuntoActa {
+  titulo: string
+  desarrollo: string | null
+  acuerdo: string | null
+}
+
+export interface DetalleActa {
+  id: string
+  numero: string | null
+  titulo: string | null
+  tipoCabildoId: string
+  tipoCabildo: string
+  fecha: string
+  horaInicio: string | null
+  horaFin: string | null
+  lugar: string | null
+  convocatoria: 'PRIMERA' | 'SEGUNDA' | null
+  numAsistentes: number | null
+  estado: EstadoActa
+  origen: 'NATIVA' | 'IMPORTADA'
+  firmadaEn: string | null
+  asistentes: AsistenteActa[]
+  puntos: PuntoActa[]
+  version: number
+}
+
+export interface DatosActa {
+  tipoCabildoId: string
+  titulo: string | null
+  fecha: string
+  horaInicio: string | null
+  horaFin: string | null
+  lugar: string | null
+  convocatoria: 'PRIMERA' | 'SEGUNDA' | null
+  numAsistentes: number | null
+  asistentes: AsistenteActa[]
+  puntos: PuntoActa[]
+  version?: number
+}
+
+export interface AnalisisDocx {
+  nombreFichero: string
+  titulo: string | null
+  fecha: string | null
+  tipoCabildoId: string | null
+  tipoCabildo: string | null
+  texto: string | null
+  extracto: string | null
+  avisos: string[]
+  error: string | null
+}
+
 // ---- Llamadas ----
 
 const censo = (slug: string) => `/api/h/${slug}/hermanos`
@@ -232,12 +329,42 @@ export const api = {
   anular: (slug: string, reciboId: string, motivo: string) =>
     peticion<ReciboVista>('POST', `${base(slug)}/recibos/${reciboId}/anulacion`, { motivo }),
 
+  tiposCabildo: (slug: string) => peticion<TipoCabildo[]>('GET', `${base(slug)}/tipos-cabildo`),
+  crearTipoCabildo: (slug: string, nombre: string) =>
+    peticion<TipoCabildo>('POST', `${base(slug)}/tipos-cabildo`, { nombre }),
+  buscarActas: (slug: string, filtros: { texto?: string; tipo?: string; desde?: string; hasta?: string }) => {
+    const parametros = new URLSearchParams()
+    Object.entries(filtros).forEach(([clave, valor]) => valor && parametros.set(clave, valor))
+    return peticion<ResultadoActa[]>('GET', `${base(slug)}/actas?${parametros}`)
+  },
+  acta: (slug: string, id: string) => peticion<DetalleActa>('GET', `${base(slug)}/actas/${id}`),
+  crearActa: (slug: string, datos: DatosActa) => peticion<DetalleActa>('POST', `${base(slug)}/actas`, datos),
+  modificarActa: (slug: string, id: string, datos: DatosActa) =>
+    peticion<DetalleActa>('PUT', `${base(slug)}/actas/${id}`, datos),
+  cerrarActa: (slug: string, id: string) => peticion<DetalleActa>('POST', `${base(slug)}/actas/${id}/cerrar`),
+  reabrirActa: (slug: string, id: string) => peticion<DetalleActa>('POST', `${base(slug)}/actas/${id}/reabrir`),
+  eliminarActa: (slug: string, id: string) => peticion<void>('DELETE', `${base(slug)}/actas/${id}`),
+  subirActaFirmada: (slug: string, id: string, fichero: File) => {
+    const formulario = new FormData()
+    formulario.append('fichero', fichero)
+    return enviarFormulario<DetalleActa>(`${base(slug)}/actas/${id}/firmada`, formulario)
+  },
+  analizarDocx: (slug: string, ficheros: File[]) => {
+    const formulario = new FormData()
+    ficheros.forEach((f) => formulario.append('ficheros', f))
+    return enviarFormulario<AnalisisDocx[]>(`${base(slug)}/actas/importacion/analizar`, formulario)
+  },
+  importarActas: (slug: string, actas: { tipoCabildoId: string; titulo: string | null; fecha: string; texto: string }[]) =>
+    peticion<{ importadas: number; ids: string[] }>('POST', `${base(slug)}/actas/importacion`, actas),
+
   baja: (slug: string, id: string, datos: { motivo: MotivoBaja; fecha?: string; observaciones?: string }) =>
     peticion<HermanoResumen>('POST', `${censo(slug)}/${id}/baja`, datos),
 }
 
 /** URLs de los PDF: se abren en una pestaña nueva (la cookie de sesión viaja sola). */
 export const pdf = {
+  acta: (slug: string, actaId: string) => `${base(slug)}/actas/${actaId}/pdf`,
+  actaFirmada: (slug: string, actaId: string) => `${base(slug)}/actas/${actaId}/firmada`,
   recibo: (slug: string, reciboId: string) => `${base(slug)}/recibos/${reciboId}/pdf`,
   emision: (slug: string, emisionId: string, estado: EstadoRecibo | 'TODOS' = 'PENDIENTE') =>
     `${base(slug)}/emisiones/${emisionId}/recibos/pdf?estado=${estado}`,
@@ -268,6 +395,15 @@ export const NOMBRE_ESTADO_RECIBO: Record<EstadoRecibo, string> = {
   PAGADO: 'Pagado',
   ANULADO: 'Anulado',
 }
+
+export const NOMBRE_ESTADO_ACTA: Record<EstadoActa, string> = {
+  BORRADOR: 'Borrador',
+  PENDIENTE_FIRMA: 'Pendiente de firma',
+  FIRMADA: 'Firmada',
+  HISTORICA: 'Histórica',
+}
+
+export const puedeVerCenso = (rol: Rol) => rol !== 'JUNTA'
 
 export const puedeVerCuotas = (rol: Rol) => rol === 'HERMANO_MAYOR' || rol === 'SECRETARIO' || rol === 'TESORERO'
 
