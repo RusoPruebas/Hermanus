@@ -5,6 +5,7 @@ import { PantallaCenso } from './funcionalidades/censo/PantallaCenso'
 import { PantallaFicha } from './funcionalidades/censo/PantallaFicha'
 import { PantallaAlta } from './funcionalidades/censo/PantallaAlta'
 import { PantallaEditar } from './funcionalidades/censo/PantallaEditar'
+import { PantallaImportarCenso } from './funcionalidades/censo/PantallaImportarCenso'
 import { PantallaCuotas } from './funcionalidades/cuotas/PantallaCuotas'
 import { PantallaRecibos } from './funcionalidades/cuotas/PantallaRecibos'
 import { PantallaActas } from './funcionalidades/actas/PantallaActas'
@@ -25,6 +26,7 @@ type Vista =
   | { tipo: 'ficha'; id: string }
   | { tipo: 'editar'; id: string }
   | { tipo: 'alta' }
+  | { tipo: 'importar-censo' }
   | { tipo: 'cuotas' }
   | { tipo: 'recibos'; emision: ResumenEmision }
   | { tipo: 'actas' }
@@ -150,6 +152,7 @@ export default function App() {
             hermandad={hermandad}
             alVerFicha={(id) => setVista({ tipo: 'ficha', id })}
             alNuevo={() => setVista({ tipo: 'alta' })}
+            alImportar={() => setVista({ tipo: 'importar-censo' })}
           />
         )}
         {vista.tipo === 'ficha' && (
@@ -203,6 +206,9 @@ export default function App() {
         )}
         {vista.tipo === 'importar-actas' && (
           <PantallaImportarActas hermandad={hermandad} alTerminar={() => setVista({ tipo: 'actas' })} />
+        )}
+        {vista.tipo === 'importar-censo' && (
+          <PantallaImportarCenso hermandad={hermandad} alTerminar={() => setVista({ tipo: 'censo' })} />
         )}
         {vista.tipo === 'alta' && (
           <PantallaAlta

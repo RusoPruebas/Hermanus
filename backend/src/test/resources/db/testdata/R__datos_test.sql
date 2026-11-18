@@ -77,3 +77,28 @@ INSERT INTO acta (id, hermandad_id, tipo_cabildo_id, fecha, origen, estado, text
      '2018-02-02', 'IMPORTADA', 'HISTORICA',
      'Cabildo de Oficiales de 2018. Acuerdo: se aprueba la compra de nuevas túnicas de nazareno.')
 ON CONFLICT (id) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- Importación del censo: dos hermandades con el censo VACÍO.
+--   test-importacion       → solo se valida (nunca se confirma: el censo sigue vacío).
+--   test-importacion-alta  → se confirma una importación.
+-- -----------------------------------------------------------------------------
+INSERT INTO hermandad (id, slug, nombre) VALUES
+    ('d0000000-0000-4000-8000-000000000001', 'test-importacion', 'Hermandad de Pruebas de Importación (TEST)'),
+    ('d0000000-0000-4000-8000-000000000002', 'test-importacion-alta', 'Hermandad de Pruebas de Altas Importadas (TEST)')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO usuario (id, email, password_hash, nombre) VALUES
+    ('d2000000-0000-4000-8000-000000000001', 'secretario-importacion@test.es',
+     '{bcrypt}$2a$10$QSgfSa3WwPVs0BEc5.MQiujX6OiFauBwaQNCYBiUhdUhEYsyMe7G.', 'Secretario de importación'),
+    ('d2000000-0000-4000-8000-000000000002', 'secretario-alta@test.es',
+     '{bcrypt}$2a$10$QSgfSa3WwPVs0BEc5.MQiujX6OiFauBwaQNCYBiUhdUhEYsyMe7G.', 'Secretario de altas importadas'),
+    ('d2000000-0000-4000-8000-000000000003', 'tesorero-importacion@test.es',
+     '{bcrypt}$2a$10$QSgfSa3WwPVs0BEc5.MQiujX6OiFauBwaQNCYBiUhdUhEYsyMe7G.', 'Tesorero de importación')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO usuario_hermandad (usuario_id, hermandad_id, rol) VALUES
+    ('d2000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000001', 'SECRETARIO'),
+    ('d2000000-0000-4000-8000-000000000002', 'd0000000-0000-4000-8000-000000000002', 'SECRETARIO'),
+    ('d2000000-0000-4000-8000-000000000003', 'd0000000-0000-4000-8000-000000000001', 'TESORERO')
+ON CONFLICT DO NOTHING;

@@ -6,6 +6,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /**
  * Traduce las excepciones de la aplicación a respuestas HTTP con el formato
@@ -35,6 +36,16 @@ class ManejadorErrores {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "Otra persona ha modificado este registro. Recargue la página y vuelva a intentarlo.");
         problema.setTitle("Modificación simultánea");
+        return problema;
+    }
+
+    /** Fichero mayor que spring.servlet.multipart.max-file-size. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ProblemDetail ficheroDemasiadoGrande(MaxUploadSizeExceededException e) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONTENT_TOO_LARGE,
+                "El fichero es demasiado grande (máximo 30 MB). Si es una base de datos de Access, ábrala y use "
+                        + "«Compactar y reparar base de datos»: suele reducir mucho su tamaño.");
+        problema.setTitle("Fichero demasiado grande");
         return problema;
     }
 }

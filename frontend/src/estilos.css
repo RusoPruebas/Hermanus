@@ -538,3 +538,27 @@ label.boton-fichero:hover { background: var(--primario-hover); }
 .extracto { margin-top: 1rem; }
 .extracto summary { cursor: pointer; color: var(--primario); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .extracto p { white-space: pre-line; color: var(--texto-suave); background: #faf8f6; padding: 0.8rem 1rem; border-radius: 8px; }
+
+/* =====================================================================
+   Importación del censo
+   ===================================================================== */
+.botones-cabecera { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.pasos { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; padding: 0; margin: 0 0 1.8rem; }
+.pasos li { display: flex; align-items: center; gap: 0.6rem; color: var(--texto-suave); font-weight: 600; }
+.paso-numero {
+  display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  border: 2px solid var(--borde-campo); background: var(--superficie); font-size: 0.95rem;
+}
+.paso-actual { color: var(--primario); }
+.paso-actual .paso-numero { border-color: var(--primario); background: var(--primario); color: #fff; }
+.paso-hecho .paso-numero { border-color: #2d5a3a; color: #2d5a3a; }
+.trabajando { font-weight: 600; color: var(--primario); }
+.tabla-columnas select { min-width: 16rem; }
+.tabla-columnas .ejemplos { color: var(--texto-suave); max-width: 28rem; }
+.columna-ignorada td:first-child, .columna-ignorada .ejemplos { opacity: 0.6; }
+.casilla-opcion { margin-top: 1.4rem; }
+.tarjeta-bien strong { color: #2d5a3a; }
+.tarjeta-aviso strong { color: #7a5a1e; }
+.tarjeta-error strong { color: var(--peligro); }
+.ayuda-informe { flex: 1 1 380px; margin: 0; }
+.incidencias { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }

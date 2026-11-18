@@ -81,6 +81,16 @@ public class Hermano {
     @Column(name = "direccion_cifrada")
     private byte[] direccionCifrada;
 
+    /** Referencia al libro de registro en papel (se conserva al importar; hoy no se muestra). */
+    @Column(name = "libro_registro")
+    private String libroRegistro;
+
+    @Column(name = "folio_registro")
+    private String folioRegistro;
+
+    @Column(name = "orden_registro")
+    private String ordenRegistro;
+
     /** Bloqueo optimista: si dos personas editan a la vez, la segunda recibe un 409. */
     @Version
     private Integer version;
@@ -123,6 +133,12 @@ public class Hermano {
         this.telefonoMovilCifrado = datos.telefonoMovilCifrado();
         this.telefonoFijoCifrado = datos.telefonoFijoCifrado();
         this.direccionCifrada = datos.direccionCifrada();
+    }
+
+    public void establecerReferenciaLibro(String libro, String folio, String orden) {
+        this.libroRegistro = libro;
+        this.folioRegistro = folio;
+        this.ordenRegistro = orden;
     }
 
     public void darDeBaja(LocalDate fecha, MotivoBaja motivo) {

@@ -290,6 +290,48 @@ export interface AnalisisDocx {
   error: string | null
 }
 
+export type CampoDestino =
+  | 'NOMBRE' | 'APELLIDOS' | 'APELLIDO1' | 'APELLIDO2' | 'FECHA_ALTA' | 'FECHA_NACIMIENTO' | 'DNI'
+  | 'TELEFONO_MOVIL' | 'TELEFONO_FIJO' | 'EMAIL' | 'CALLE' | 'CODIGO_POSTAL' | 'LOCALIDAD' | 'PROVINCIA'
+  | 'NUMERO_ORIGEN' | 'LIBRO' | 'FOLIO' | 'ORDEN'
+
+export interface AnalisisCenso {
+  nombreFichero: string
+  formato: 'ACCESS' | 'XLSX' | 'CSV'
+  totalFilas: number
+  columnas: { indice: number; nombre: string; ejemplos: string[] }[]
+  propuesta: Partial<Record<CampoDestino, number>>
+  campos: { campo: CampoDestino; etiqueta: string; obligatorio: boolean }[]
+  avisos: string[]
+}
+
+export interface IncidenciaImportacion {
+  campo: string
+  nivel: 'ERROR' | 'AVISO'
+  mensaje: string
+}
+
+export interface InformeImportacion {
+  id: string
+  estado: 'ANALIZADA' | 'CONFIRMADA' | 'CANCELADA' | 'CADUCADA'
+  nombreFichero: string
+  formato: string
+  total: number
+  validas: number
+  avisos: number
+  errores: number
+  caducaEn: string
+  confirmadaEn: string | null
+  filas: {
+    fila: number
+    resultado: 'AVISO' | 'ERROR'
+    nombre: string | null
+    apellidos: string
+    fechaAlta: string | null
+    incidencias: IncidenciaImportacion[]
+  }[]
+}
+
 // ---- Llamadas ----
 
 const censo = (slug: string) => `/api/h/${slug}/hermanos`
@@ -356,6 +398,23 @@ export const api = {
   },
   importarActas: (slug: string, actas: { tipoCabildoId: string; titulo: string | null; fecha: string; texto: string }[]) =>
     peticion<{ importadas: number; ids: string[] }>('POST', `${base(slug)}/actas/importacion`, actas),
+
+  analizarCenso: (slug: string, fichero: File) => {
+    const formulario = new FormData()
+    formulario.append('fichero', fichero)
+    return enviarFormulario<AnalisisCenso>(`${base(slug)}/importaciones/censo/analizar`, formulario)
+  },
+  validarCenso: (slug: string, fichero: File, mapeo: Partial<Record<CampoDestino, number>>, convertirMayusculas: boolean) => {
+    const formulario = new FormData()
+    formulario.append('fichero', fichero)
+    // Las opciones viajan como una "parte" JSON del formulario (@RequestPart en el backend).
+    formulario.append('opciones', new Blob([JSON.stringify({ mapeo, convertirMayusculas })], { type: 'application/json' }))
+    return enviarFormulario<InformeImportacion>(`${base(slug)}/importaciones/censo/validar`, formulario)
+  },
+  confirmarImportacion: (slug: string, id: string) =>
+    peticion<{ importados: number }>('POST', `${base(slug)}/importaciones/censo/${id}/confirmar`),
+  cancelarImportacion: (slug: string, id: string) =>
+    peticion<void>('POST', `${base(slug)}/importaciones/censo/${id}/cancelar`),
 
   baja: (slug: string, id: string, datos: { motivo: MotivoBaja; fecha?: string; observaciones?: string }) =>
     peticion<HermanoResumen>('POST', `${censo(slug)}/${id}/baja`, datos),

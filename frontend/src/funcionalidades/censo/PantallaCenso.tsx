@@ -5,6 +5,7 @@ interface Props {
   hermandad: Membresia
   alVerFicha: (id: string) => void
   alNuevo: () => void
+  alImportar: () => void
 }
 
 type Filtro = 'ACTIVOS' | 'BAJAS' | 'TODOS'
@@ -20,7 +21,7 @@ function normalizar(texto: string): string {
   return texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 }
 
-export function PantallaCenso({ hermandad, alVerFicha, alNuevo }: Props) {
+export function PantallaCenso({ hermandad, alVerFicha, alNuevo, alImportar }: Props) {
   const [hermanos, setHermanos] = useState<HermanoResumen[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busqueda, setBusqueda] = useState('')
@@ -70,7 +71,12 @@ export function PantallaCenso({ hermandad, alVerFicha, alNuevo }: Props) {
           <span className="antetitulo">{hermandad.hermandad}</span>
           <h1>Censo de hermanos</h1>
         </div>
-        {hermandad.rol === 'SECRETARIO' && <button onClick={alNuevo}>+ Nuevo hermano</button>}
+        {hermandad.rol === 'SECRETARIO' && (
+          <div className="botones-cabecera">
+            <button className="secundario" onClick={alImportar}>Importar hermanos</button>
+            <button onClick={alNuevo}>+ Nuevo hermano</button>
+          </div>
+        )}
       </header>
 
       {error && (

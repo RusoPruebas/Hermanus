@@ -31,7 +31,7 @@ spring:
   # Subida de ficheros (actas en Word, más adelante escaneos firmados).
   servlet:
     multipart:
-      max-file-size: 10MB
+      max-file-size: 30MB
       max-request-size: 60MB
 
 management:
