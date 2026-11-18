@@ -1,0 +1,10 @@
+# Lo que NO se envía a Docker al construir la imagen.
+build/
+.gradle/
+bin/
+out/
+.idea/
+.vscode/
+*.iml
+# Ficheros subidos en desarrollo (actas firmadas de prueba): nunca dentro de una imagen.
+datos-ficheros/

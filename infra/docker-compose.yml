@@ -1,4 +1,11 @@
-# Entorno de DESARROLLO local. Las contraseñas de aquí solo valen en tu equipo.
+# Entorno LOCAL. Las contraseñas y la clave de aquí solo valen en tu equipo
+# (datos ficticios). En producción se pasan por variables de entorno del proveedor.
+#
+#   Solo la base de datos (para desarrollar con bootRun y npm run dev):
+#       docker compose up -d
+#
+#   La aplicación completa, como en producción (http://localhost:8081):
+#       docker compose --profile app up --build
 services:
   postgres:
     image: postgres:17-alpine
@@ -16,5 +23,37 @@ services:
       interval: 5s
       retries: 10
 
+  backend:
+    profiles: [app]
+    build: ../backend
+    container_name: hermanus-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/hermanus
+      DB_USER: app_runtime
+      DB_PASSWORD: runtime_dev
+      DB_MIGRATIONS_USER: app_migraciones
+      DB_MIGRATIONS_PASSWORD: migraciones_dev
+      # Carga también los datos de demostración (ficticios).
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/demo
+      # Clave SOLO para datos ficticios (la misma del perfil dev).
+      HERMANUS_CLAVE_MAESTRA: Vc187FtrpJHxLQ9iXERk4iWLL733ArBkBQy3Pf9Zis4=
+      # Detrás de Nginx: usar la IP real del usuario (cabecera X-Forwarded-For).
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+    volumes:
+      - ficheros:/app/datos-ficheros
+
+  frontend:
+    profiles: [app]
+    build: ../frontend
+    container_name: hermanus-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+
 volumes:
   pgdata:
+  ficheros:
